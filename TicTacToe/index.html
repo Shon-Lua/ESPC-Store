@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Tic Tac Toe</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef2ff;background:#0b1020;--panel:rgba(23,32,57,.82);--line:rgba(174,190,230,.17);--muted:#9ba8c8;--accent:#91a7ff;--x:#ffb86b;--o:#8ce4d3}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 10%,rgba(98,123,255,.2),transparent 34%),radial-gradient(circle at 90% 90%,rgba(50,195,170,.14),transparent 35%),#0b1020}.app{width:min(100%,560px)}.top{text-align:center;margin-bottom:22px}.eyebrow{color:#aebdff;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:.24em}.top h1{margin:9px 0 7px;font-size:clamp(34px,7vw,54px);letter-spacing:-.06em}.top p{margin:0;color:var(--muted);font-size:14px}.panel{padding:clamp(18px,4vw,28px);border:1px solid var(--line);border-radius:28px;background:var(--panel);backdrop-filter:blur(18px);box-shadow:0 28px 80px rgba(0,0,0,.32)}.score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:18px}.score-card{padding:12px 14px;border:1px solid var(--line);border-radius:17px;background:rgba(255,255,255,.035)}.score-card.active{border-color:rgba(145,167,255,.65);background:rgba(145,167,255,.09)}.score-label{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}.score-value{font-size:22px;font-weight:800;margin-top:4px}.score-x .score-value{color:var(--x)}.score-o .score-value{color:var(--o)}.versus{color:#7885a7;font-size:11px;font-weight:800;letter-spacing:.1em}.status{min-height:27px;text-align:center;color:#dce4ff;font-size:15px;font-weight:650;margin:16px 0}.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:390px;margin:0 auto}.cell{aspect-ratio:1;border:1px solid rgba(174,190,230,.18);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));color:white;font-size:clamp(42px,12vw,74px);font-weight:800;display:grid;place-items:center;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}.cell:disabled{cursor:default}.cell:not(:disabled):hover{transform:translateY(-2px);border-color:rgba(145,167,255,.65);background:rgba(145,167,255,.1)}.cell.x{color:var(--x);text-shadow:0 0 22px rgba(255,184,107,.22)}.cell.o{color:var(--o);text-shadow:0 0 22px rgba(140,228,211,.22)}.cell.winner{border-color:rgba(161,234,197,.8);background:rgba(90,184,139,.12)}.actions{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}.btn{border:1px solid var(--line);border-radius:14px;padding:12px 17px;color:#eef2ff;background:rgba(255,255,255,.06);font:inherit;font-weight:650;cursor:pointer}.btn.primary{border:0;color:#10172d;background:linear-gradient(135deg,#b9c7ff,#7c98f5)}.help{text-align:center;color:#8390b0;font-size:12px;line-height:1.6;margin:18px 0 0}@media(max-width:420px){body{padding:14px}.panel{border-radius:22px}.board{gap:7px}.cell{border-radius:15px}.score-card{padding:10px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top"><div class="eyebrow">ESPC · Mini Game</div><h1>Tic Tac Toe</h1><p>A classic game for two players on one device.</p></header>
+  <section class="panel">
+    <div class="score">
+      <div class="score-card score-x active" id="xCard"><div class="score-label">Player X</div><div class="score-value" id="xScore">0</div></div>
+      <div class="versus">VS</div>
+      <div class="score-card score-o" id="oCard"><div class="score-label">Player O</div><div class="score-value" id="oScore">0</div></div>
+    </div>
+    <div class="status" id="status" aria-live="polite">Player X's turn</div>
+    <div class="board" id="board" role="group" aria-label="Tic Tac Toe board"></div>
+    <div class="actions"><button class="btn primary" id="newRound">New Round</button><button class="btn" id="resetScore">Reset Score</button></div>
+    <p class="help">Take turns placing X and O. Get three in a row to win.</p>
+  </section>
+</main>
+<script>
+const boardElement=document.getElementById('board');
+const statusElement=document.getElementById('status');
+const xCard=document.getElementById('xCard');
+const oCard=document.getElementById('oCard');
+const xScoreElement=document.getElementById('xScore');
+const oScoreElement=document.getElementById('oScore');
+const winningLines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let cells=Array(9).fill('');
+let current='X';
+let finished=false;
+let scores={X:0,O:0};
+let buttons=[];
+function draw(){boardElement.replaceChildren();buttons=[];cells.forEach((value,index)=>{const button=document.createElement('button');button.className='cell'+(value?' '+value.toLowerCase():'');button.type='button';button.textContent=value;button.disabled=!!value||finished;button.setAttribute('aria-label',value?`Square ${index+1}: ${value}`:`Square ${index+1}, empty`);button.addEventListener('click',()=>play(index));boardElement.append(button);buttons.push(button)});xCard.classList.toggle('active',current==='X'&&!finished);oCard.classList.toggle('active',current==='O'&&!finished)}
+function winnerLine(){for(const line of winningLines){if(cells[line[0]]&&cells[line[0]]===cells[line[1]]&&cells[line[1]]===cells[line[2]])return line}return null}
+function play(index){if(finished||cells[index])return;cells[index]=current;const line=winnerLine();if(line){finished=true;scores[current]++;xScoreElement.textContent=scores.X;oScoreElement.textContent=scores.O;statusElement.textContent=`Player ${current} wins!`;draw();line.forEach(i=>buttons[i].classList.add('winner'));return}if(cells.every(Boolean)){finished=true;statusElement.textContent="It's a draw!";draw();return}current=current==='X'?'O':'X';statusElement.textContent=`Player ${current}'s turn`;draw()}
+function newRound(){cells=Array(9).fill('');current='X';finished=false;statusElement.textContent="Player X's turn";draw()}
+document.getElementById('newRound').addEventListener('click',newRound);
+document.getElementById('resetScore').addEventListener('click',()=>{scores={X:0,O:0};xScoreElement.textContent='0';oScoreElement.textContent='0';newRound()});
+draw();
+</script>
+</body>
+</html>
